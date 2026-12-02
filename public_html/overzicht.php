@@ -103,7 +103,7 @@ require __DIR__ . '/../app/header.php';
             <li class="game-rij">
                 <a class="game-identiteit" href="game.php?id=<?= (int) $game['id'] ?>">
                     <?php require __DIR__ . '/../app/thumbnail.php'; ?>
-                    <span><strong><?= escape($game['title']) ?></strong><small><?= platformLabels($game['platformen']) ?> · <?= escape($game['release_year']) ?></small></span>
+                    <span><strong><?= escape($game['title']) ?></strong><small><?= platformLabels($game['platformen']) ?> · <?= escape($game['release_year']) ?></small><?php if ($game['intro']): ?><small class="game-intro"><?= escape($game['intro']) ?></small><?php endif; ?></span>
                     <span class="rating" aria-label="Beoordeling"><?= $game['rating'] === null ? '—' : escape($game['rating']) . '/5' ?></span>
                 </a>
             </li>

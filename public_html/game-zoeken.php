@@ -70,6 +70,7 @@ foreach ($pages as $page) {
         'naam' => preg_replace('/ \((?:[0-9]{4} )?video game\)$/i', '', $page['title']),
         'jaar' => $jaar[1] ?? '', 'platform' => count($platforms) === 1 ? $platforms[0] : '',
         'platforms' => $platforms, 'omschrijving' => $omschrijving,
+        'intro' => trim($page['extract'] ?? ''), 'wikipedia_id' => (int) $page['pageid'],
         'afbeelding' => $afbeelding, 'miniatuur' => $afbeelding,
     ];
 }

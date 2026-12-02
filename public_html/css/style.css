@@ -79,6 +79,11 @@ textarea { resize: vertical; }
 .game-identiteit strong { line-height: 1.3; }
 .game-identiteit .game-cover { width: 54px; height: 72px; border-radius: 4px; }
 .game-identiteit small, .recent-games small { display: block; }
+.game-identiteit .game-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 5px; }
+.game-bron { display: block; padding: 0 4px 8px; font-size: .72rem; }
+.game-bron a:hover { text-decoration: underline; }
+.game-beschrijving { max-width: 720px; margin-bottom: 24px; }
+.game-beschrijving a { text-decoration: underline; }
 .game-identiteit:hover strong, .recent-games a:hover strong, .terug:hover { text-decoration: underline; }
 .game-cover { flex: none; display: grid; place-items: center; position: relative; width: 48px; height: 60px; background: #232942; color: var(--accent); overflow: hidden; }
 .game-cover .fallback { font: 700 .8rem ui-monospace, monospace; letter-spacing: .1em; }

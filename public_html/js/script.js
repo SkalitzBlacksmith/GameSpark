@@ -119,6 +119,12 @@ if (picker) {
                 veld.value = waarde || '';
                 ingevuld.set(id, veld.value);
             }
+            const intro = document.getElementById('intro');
+            if (!intro.value || intro.value === ingevuld.get('intro')) {
+                intro.value = (game.intro || '').slice(0, 1000);
+                document.getElementById('wikipedia_id').value = intro.value ? game.wikipedia_id || '' : '';
+                ingevuld.set('intro', intro.value);
+            }
             const opties = [...document.querySelectorAll('input[name="platformen[]"]')];
             const geselecteerd = opties.filter(optie => optie.checked).map(optie => optie.value).join('|');
             if (!geselecteerd || geselecteerd === ingevuld.get('platformen')) {

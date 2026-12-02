@@ -7,7 +7,7 @@ $game = false;
 $melding = 'Deze game is niet gevonden.';
 if ($id !== false) {
     try {
-        $query = database()->prepare('SELECT * FROM games_met_platformen WHERE id = ?');
+        $query = database()->prepare('SELECT games_met_platformen.*, intro, wikipedia_id FROM games_met_platformen LEFT JOIN game_intros ON game_id = id WHERE id = ?');
         $query->execute([$id]);
         $game = $query->fetch();
     } catch (PDOException $fout) {
@@ -34,6 +34,15 @@ require __DIR__ . '/../app/header.php';
             <h1><?= escape($game['title']) ?></h1>
         </div>
     </div>
+    <?php if ($game['intro']): ?>
+    <section class="game-beschrijving">
+        <h2>Over deze game</h2>
+        <p><?= escape($game['intro']) ?></p>
+        <?php if ($game['wikipedia_id']): ?>
+        <small>Fragment uit <a href="https://en.wikipedia.org/?curid=<?= (int) $game['wikipedia_id'] ?>">Wikipedia</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+        <?php endif; ?>
+    </section>
+    <?php endif; ?>
     <dl class="game-gegevens">
         <?php foreach (['platformen' => 'Platformen', 'genre' => 'Genre', 'release_year' => 'Releasejaar', 'status' => 'Status', 'rating' => 'Beoordeling', 'recommended_by' => 'Aangeraden door', 'note' => 'Notitie'] as $veld => $label): ?>
         <div><dt><?= escape($label) ?></dt><dd><?= ($game[$veld] ?? '') === '' ? '—' : ($veld === 'platformen' ? platformLabels($game[$veld]) : escape($game[$veld])) . ($veld === 'rating' ? '/5' : '') ?></dd></div>

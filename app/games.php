@@ -78,7 +78,7 @@ function filterGames(PDO $db, array $filters): array
         'rating-af' => 'rating DESC',
         default => 'title ASC',
     };
-    $sql = 'SELECT * FROM games_met_platformen' . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
+    $sql = 'SELECT games_met_platformen.*, game_intros.intro, game_intros.wikipedia_id FROM games_met_platformen LEFT JOIN game_intros ON game_intros.game_id = games_met_platformen.id' . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
     $query = $db->prepare($sql . ' ORDER BY ' . $sortering . ', id ASC');
     foreach ($waarden as $index => $waarde) {
         $query->bindValue($index + 1, $waarde, is_int($waarde) ? PDO::PARAM_INT : PDO::PARAM_STR);

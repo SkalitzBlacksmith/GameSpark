@@ -16,5 +16,10 @@ function database(): PDO
     if (!$db->query("SELECT 1 FROM sqlite_master WHERE type = 'view' AND name = 'games_met_platformen'")->fetchColumn()) {
         $db->exec(file_get_contents(__DIR__ . '/platformen.sql'));
     }
+    $db->exec('CREATE TABLE IF NOT EXISTS game_intros (
+        game_id INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+        intro TEXT NOT NULL,
+        wikipedia_id INTEGER
+    )');
     return $db;
 }

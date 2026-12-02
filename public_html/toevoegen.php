@@ -4,7 +4,7 @@ require __DIR__ . '/../app/database.php';
 
 $velden = [
     'naam' => '', 'releasejaar' => '', 'genre' => '',
-    'afbeelding_url' => '', 'status' => '', 'rating' => '', 'aangeraden_door' => '', 'notitie' => '',
+    'afbeelding_url' => '', 'status' => '', 'rating' => '', 'aangeraden_door' => '', 'notitie' => '', 'intro' => '', 'wikipedia_id' => '',
 ];
 $fouten = [];
 $platformen = [];
@@ -47,6 +47,10 @@ if ($ingediend) {
     if (mb_strlen($velden['aangeraden_door']) > 100) {
         $fouten['aangeraden_door'] = 'Gebruik maximaal 100 tekens.';
     }
+    if (mb_strlen($velden['intro']) > 1000) {
+        $fouten['intro'] = 'Gebruik maximaal 1000 tekens.';
+    }
+    $wikipediaId = filter_var($velden['wikipedia_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($fouten) {
         http_response_code(422);
     } else {
@@ -72,6 +76,10 @@ if ($ingediend) {
             $koppel = $db->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)');
             foreach (array_slice($platformen, 1) as $platform) {
                 $koppel->execute([$gameId, $platform]);
+            }
+            if ($velden['intro'] !== '') {
+                $db->prepare('INSERT INTO game_intros (game_id, intro, wikipedia_id) VALUES (?, ?, ?)')
+                    ->execute([$gameId, $velden['intro'], $wikipediaId ?: null]);
             }
             $db->commit();
             header('Location: overzicht.php', true, 303);
@@ -153,6 +161,12 @@ require __DIR__ . '/../app/header.php';
                     <?php endif; ?>
                 </fieldset>
                 <?php invoer('genre', 'Genre', 'select', $velden['genre'], $fouten, GENRES); ?>
+            </div>
+            <div class="veld">
+                <label for="intro">Korte beschrijving</label>
+                <textarea id="intro" name="intro" rows="3" maxlength="1000"><?= escape($velden['intro']) ?></textarea>
+                <?php if (isset($fouten['intro'])): ?><p class="veld-fout"><?= escape($fouten['intro']) ?></p><?php endif; ?>
+                <input type="hidden" name="wikipedia_id" id="wikipedia_id" value="<?= escape($velden['wikipedia_id']) ?>">
             </div>
             <?php invoer('afbeelding_url', 'Afbeelding-URL', 'url', $velden['afbeelding_url'], $fouten); ?>
         </fieldset>
