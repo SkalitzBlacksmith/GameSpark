@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../app/games.php';
+require __DIR__ . '/../app/database.php';
 
 $velden = [
     'naam' => '', 'releasejaar' => '', 'platform' => '', 'genre' => '',
