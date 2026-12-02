@@ -59,7 +59,8 @@ if ($ingediend) {
             $db->beginTransaction();
             $query = $db->prepare(
                 'INSERT INTO games (title, image_url, platform, genre, release_year, status, rating, note, recommended_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 ON CONFLICT (title, release_year) DO NOTHING'
             );
             $query->execute([
                 $velden['naam'],
@@ -72,30 +73,31 @@ if ($ingediend) {
                 $velden['notitie'],
                 $velden['aangeraden_door'],
             ]);
-            $gameId = $db->lastInsertId();
-            $koppel = $db->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)');
-            foreach (array_slice($platformen, 1) as $platform) {
-                $koppel->execute([$gameId, $platform]);
+            if ($query->rowCount() === 0) {
+                $db->rollBack();
+                $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
+                http_response_code(422);
+            } else {
+                $gameId = $db->lastInsertId();
+                $koppel = $db->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)');
+                foreach (array_slice($platformen, 1) as $platform) {
+                    $koppel->execute([$gameId, $platform]);
+                }
+                if ($velden['intro'] !== '') {
+                    $db->prepare('INSERT INTO game_intros (game_id, intro, wikipedia_id) VALUES (?, ?, ?)')
+                        ->execute([$gameId, $velden['intro'], $wikipediaId ?: null]);
+                }
+                $db->commit();
+                header('Location: overzicht.php', true, 303);
+                exit;
             }
-            if ($velden['intro'] !== '') {
-                $db->prepare('INSERT INTO game_intros (game_id, intro, wikipedia_id) VALUES (?, ?, ?)')
-                    ->execute([$gameId, $velden['intro'], $wikipediaId ?: null]);
-            }
-            $db->commit();
-            header('Location: overzicht.php', true, 303);
-            exit;
         } catch (PDOException $uitzondering) {
             if (isset($db) && $db->inTransaction()) {
                 $db->rollBack();
             }
-            if ($uitzondering->getCode() === '23000') {
-                $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
-                http_response_code(422);
-            } else {
-                error_log($uitzondering->getMessage());
-                http_response_code(503);
-                $fouten['naam'] = 'Opslaan lukt nu niet. Probeer het later opnieuw.';
-            }
+            error_log($uitzondering->getMessage());
+            http_response_code(503);
+            $fouten['naam'] = 'Opslaan lukt nu niet. Probeer het later opnieuw.';
         }
     }
 }
