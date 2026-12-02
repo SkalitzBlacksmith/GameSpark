@@ -6,7 +6,7 @@ require __DIR__ . '/../app/header.php';
     <main class="container">
         <section class="intro">
             <h1>Over ons</h1>
-            <p>GameSpark is een overzicht voor Liam de Waal. Hier houdt hij bij welke games hij al gespeeld en gereviewd heeft, welke nog op zijn wishlist staan en wie hem een game heeft aangeraden. Zo zien zijn collega's in één oogopslag waar hij mee bezig is.</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
         </section>
 
         <section class="team">

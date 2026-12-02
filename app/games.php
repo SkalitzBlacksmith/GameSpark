@@ -15,6 +15,19 @@ function escape(string|int|null $waarde): string
     return htmlspecialchars((string) $waarde, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function platformLabel(string $platform): string
+{
+    $icon = match ($platform) {
+        'PC' => 'pc', 'PlayStation' => 'playstation', 'Xbox' => 'xbox', 'Switch' => 'switch',
+        default => '',
+    };
+    if ($icon === '') {
+        return escape($platform);
+    }
+    return '<span class="platform-label"><svg aria-hidden="true"><use href="platforms.svg#'
+        . $icon . '"></use></svg>' . escape($platform) . '</span>';
+}
+
 function afbeeldingUrl(string $url): string
 {
     if (!filter_var($url, FILTER_VALIDATE_URL)) {

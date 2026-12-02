@@ -111,13 +111,14 @@ require __DIR__ . '/../app/header.php';
         <?php endif; ?>
         <fieldset>
             <legend>Gegevens</legend>
-            <div class="veld steam-keuze">
-                <div class="zoekbalk">
-                    <label>Zoek een Steam-game<input id="steam-zoek" type="search" minlength="2" maxlength="80"></label>
-                    <button class="knop" id="steam-zoeken" type="button">Zoeken op Steam</button>
+            <div class="game-picker" id="game-picker" hidden>
+                <div class="picker-invoer">
+                    <label>Zoek een game<input id="catalogus-zoek" type="search" minlength="2" maxlength="80" placeholder="Bijv. Bloodborne" autocomplete="off"></label>
+                    <label>Catalogus<select id="catalogus-bron"><option value="wiki">Wikipedia</option><option value="steam">Steam</option></select></label>
+                    <button class="knop" id="catalogus-knop" type="button">Zoeken</button>
                 </div>
-                <label id="steam-resultaten" hidden>Steam-resultaten<select id="steam-game"></select></label>
-                <p id="steam-melding" role="status"></p>
+                <p id="catalogus-melding" role="status"></p>
+                <ul class="picker-resultaten" id="catalogus-resultaten" aria-label="Zoekresultaten" hidden></ul>
             </div>
             <div class="rij">
                 <?php invoer('naam', 'Naam', 'text', $velden['naam'], $fouten); ?>

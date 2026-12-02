@@ -1,23 +1,23 @@
 :root {
     color-scheme: dark;
-    --achtergrond: #0f1220;
-    --vlak: #1b1f33;
-    --rand: #383f59;
-    --tekst: #e5e7eb;
-    --gedempt: #adb5cb;
-    --accent: #7c3aed;
-    --link: #ba9aff;
-    --focus: #22d3ee;
+    --achtergrond: #141715;
+    --vlak: #1c211e;
+    --rand: #39443d;
+    --tekst: #f1f3eb;
+    --gedempt: #b0bcb2;
+    --accent: #d5e882;
+    --link: #d5e882;
+    --focus: #f0fcad;
     --fout: #ef4444;
 }
 * { box-sizing: border-box; }
-body { min-height: 100vh; margin: 0; display: flex; flex-direction: column; background: var(--achtergrond); color: var(--tekst); font: 16px/1.5 Inter, system-ui, sans-serif; }
+body { min-height: 100vh; margin: 0; display: flex; flex-direction: column; background: var(--achtergrond); color: var(--tekst); font: 15px/1.55 system-ui, sans-serif; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 h2 { font-size: 28px; }
 h3, .nav a, .knop { font-size: 18px; }
-h1, h2, h3, .logo, .nav a, .knop, legend { font-family: Rajdhani, "Arial Narrow", sans-serif; font-weight: 700; }
+h1, h2, h3, .logo, .nav a, .knop, legend { font-family: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; font-weight: 700; }
 small, .hint, .teller, .aantal { color: var(--gedempt); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .header, .footer { padding: 16px max(20px, calc((100vw - 1160px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--vlak); }
@@ -29,12 +29,12 @@ small, .hint, .teller, .aantal { color: var(--gedempt); }
 .nav a { padding: 10px 2px; border-bottom: 2px solid transparent; }
 .nav a[aria-current] { border-bottom-color: var(--accent); }
 .nav a:hover { text-decoration: underline; }
-.container { width: min(100% - 40px, 1160px); flex: 1; margin: auto; padding: clamp(26px, 5vw, 64px) 0; }
-.pagina-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.knop, input, select, textarea { border: 1px solid var(--rand); border-radius: 8px; color: var(--tekst); font: inherit; background: var(--vlak); }
-.knop { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; min-height: 44px; font-weight: 650; cursor: pointer; }
+.container { width: min(100% - 40px, 1160px); flex: 1; margin: auto; padding: clamp(24px, 3.2vw, 44px) 0; }
+.pagina-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.knop, input, select, textarea { border: 1px solid var(--rand); border-radius: 4px; color: var(--tekst); font: inherit; background: var(--achtergrond); }
+.knop { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; min-height: 44px; font-weight: 650; cursor: pointer; }
 .knop:hover { border-color: var(--accent); }
-.knop-primair { background: var(--accent); color: #fff; border-color: var(--accent); }
+.knop-primair { background: var(--accent); color: #172010; border-color: var(--accent); }
 label { display: block; color: var(--gedempt); font-weight: 650; font-size: .84rem; min-width: 0; }
 input, select, textarea { display: block; width: 100%; padding: 8px 11px; min-height: 44px; margin-top: 4px; }
 textarea { resize: vertical; }
@@ -45,7 +45,7 @@ textarea { resize: vertical; }
     padding: 16px;
     border: 1px solid var(--rand);
     border-radius: 8px;
-    background: #15192a;
+    background: #191e1a;
 }
 .filter-paneel select:has(option:checked:not([value=""])) { border-color: var(--accent); }
 .filter-acties .knop:not(.knop-primair) { background: transparent; }
@@ -80,7 +80,7 @@ textarea { resize: vertical; }
 .game-identiteit .game-cover { width: 54px; height: 72px; border-radius: 4px; }
 .game-identiteit small, .recent-games small { display: block; }
 .game-identiteit:hover strong, .recent-games a:hover strong, .terug:hover { text-decoration: underline; }
-.game-cover { flex: none; display: grid; place-items: center; position: relative; width: 48px; height: 60px; background: #232942; color: var(--accent); overflow: hidden; }
+.game-cover { flex: none; display: grid; place-items: center; position: relative; width: 48px; height: 60px; background: #29332d; color: var(--accent); overflow: hidden; }
 .game-cover .fallback { font: 700 .8rem ui-monospace, monospace; letter-spacing: .1em; }
 .game-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
 .game-cover img.geladen { opacity: 1; }
@@ -88,16 +88,16 @@ textarea { resize: vertical; }
 .melding { margin: 20px 0; border-left: 2px solid var(--accent); background: var(--vlak); padding: 14px; }
 .uitgelicht { display: grid; grid-template-columns: 1.15fr 1fr; align-items: stretch; border-block: 1px solid var(--rand); padding-block: 14px; margin: 24px 0 14px; }
 .uitgelicht .game-cover { width: 100%; height: auto; aspect-ratio: 460 / 215; align-self: center; }
-.uitgelicht .game-cover { background: #141827; border-radius: 4px; }
-.uitgelicht .fallback { font: 700 clamp(2rem, 7vw, 4.5rem)/1 Rajdhani, sans-serif; letter-spacing: .12em; color: var(--link); }
-.uitgelicht-info { padding: clamp(18px, 4vw, 48px); align-self: center; overflow-wrap: anywhere; }
+.uitgelicht .game-cover { background: #101411; border-radius: 4px; }
+.uitgelicht .fallback { font: 700 clamp(2rem, 7vw, 4.5rem)/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; color: var(--link); }
+.uitgelicht-info { padding: clamp(16px, 3vw, 34px); align-self: center; overflow-wrap: anywhere; }
 .uitgelicht-info .label { display: flex; align-items: center; gap: 10px; }
 .uitgelicht-info .label::before { content: ""; width: 22px; height: 2px; background: currentColor; }
 
 .uitgelicht-info h2 { font-size: clamp(36px, 6vw, 76px); line-height: .94; letter-spacing: -.035em; margin: 12px 0 16px; text-wrap: balance; }
 .uitgelicht-info .knop { margin-top: 14px; }
 .label { color: var(--link); font-size: .85rem; font-weight: 650; }
-.recent, .team { margin: 28px 0; }
+.recent, .team { margin: 22px 0; }
 .recent-games { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 10px; }
 .recent-games li { border-top: 1px solid var(--rand); }
 .sectiekop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 18px; }
@@ -108,9 +108,8 @@ textarea { resize: vertical; }
 .intro p { max-width: 65ch; margin-top: 14px; }
 .team-lijst { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
 .team-kaart { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--rand); background: var(--vlak); border-radius: 8px; }
-.foto { display: grid; place-items: center; width: 58px; height: 58px; background: #232942; color: var(--accent); font-size: 1.4rem; }
+.foto { display: grid; place-items: center; width: 58px; height: 58px; background: #29332d; color: var(--accent); font-size: 1.4rem; }
 .formulier { max-width: 800px; }
-.steam-keuze { margin-bottom: 14px; }
 .formulier fieldset { margin: 0 0 18px; min-width: 0; padding: 16px; border: 1px solid var(--rand); border-radius: 8px; background: var(--vlak); }
 .formulier legend { padding: 0 8px; font-weight: 800; }
 .formulier h3, .formulier .veld + .veld { margin-top: 12px; }
@@ -155,5 +154,42 @@ textarea { resize: vertical; }
     .menu-knop span { transition: none; }
 }
 
-.knop { font-family: Rajdhani, "Arial Narrow", sans-serif; font-size: 18px; font-weight: 700; }
+.knop { font-family: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; font-size: 18px; font-weight: 700; }
 @media (max-width: 700px) { .knop { font-size: 16px; } }
+
+.header { padding-block: 9px; background: var(--achtergrond); }
+.logo { display: inline-flex; gap: .12em; align-items: baseline; font-size: 1.8rem; letter-spacing: -.025em; }
+.nav a { font: 650 .88rem/1.3 system-ui, sans-serif; padding-block: 13px; }
+.knop { font: 650 .875rem/1.2 system-ui, sans-serif; }
+.knop:not(.knop-primair):hover { background: #262e28; }
+.knop-primair:hover { background: #e3f398; border-color: #e3f398; }
+.uitgelicht { background: var(--vlak); }
+.uitgelicht-info p:not(.label) { color: var(--gedempt); }
+.status-kolom h2 { font-size: 1.4rem; }
+.recent-games a { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 8px 2px; }
+.recent-games a:hover { background: var(--vlak); }
+.recent-games .game-cover { grid-row: 1 / span 2; width: 34px; height: 44px; }
+.recent-games small { grid-column: 2; }
+.recent-score { grid-column: 3; }
+.game-picker { background: var(--achtergrond); border: 1px solid var(--rand); border-radius: 4px; padding: 12px; margin-bottom: 16px; }
+.picker-invoer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, .34fr) auto; gap: 8px; align-items: end; }
+#catalogus-melding { color: var(--gedempt); font-size: .82rem; margin-top: 8px; }
+#catalogus-melding:empty { margin-top: 0; }
+.picker-resultaten { list-style: none; margin: 8px 0 0; padding: 0; max-height: 360px; overflow: auto; }
+.picker-resultaten li { border-top: 1px solid var(--rand); }
+.picker-game { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.picker-game:hover, .picker-game:focus-visible { background: var(--vlak); }
+.picker-game:focus-visible { outline-offset: -2px; }
+.picker-game small:not([hidden]) { display: block; overflow-wrap: anywhere; }
+.picker-cover { display: grid; place-items: center; position: relative; height: 48px; background: var(--vlak); color: var(--link); font: 700 .7rem ui-monospace, monospace; }
+.picker-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.picker-actie { color: var(--link); font-size: .8rem; white-space: nowrap; }
+@media (max-width: 700px) {
+    .uitgelicht-info { padding-inline: 12px; }
+    .picker-invoer { grid-template-columns: minmax(0, 1fr) auto; }
+    .picker-invoer label:first-child { grid-column: 1 / -1; }
+}
+
+.platform-label { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; }
+.platform-label svg, .platform-icoon { width: 1em; height: 1em; color: var(--gedempt); flex: none; }
+.platform-icoon { vertical-align: -.1em; margin-right: .25em; }

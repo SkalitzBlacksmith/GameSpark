@@ -43,54 +43,152 @@ for (const afbeelding of document.querySelectorAll('.game-cover img')) {
     }
 }
 
-const steamZoek = document.getElementById('steam-zoek');
+const picker = document.getElementById('game-picker');
+if (picker) {
+    picker.hidden = false;
+    const zoek = document.getElementById('catalogus-zoek');
+    const bron = document.getElementById('catalogus-bron');
+    const knop = document.getElementById('catalogus-knop');
+    const lijst = document.getElementById('catalogus-resultaten');
+    const melding = document.getElementById('catalogus-melding');
+    const cache = new Map();
+    const ingevuld = new Map();
+    let aanvraag;
+    let timer;
 
-if (steamZoek) {
-    const knop = document.getElementById('steam-zoeken');
-    const resultaten = document.getElementById('steam-resultaten');
-    const keuze = document.getElementById('steam-game');
-    const melding = document.getElementById('steam-melding');
+    function reset() {
+        clearTimeout(timer);
+        aanvraag?.abort();
+        lijst.hidden = true;
+        lijst.replaceChildren();
+        melding.textContent = '';
+    }
 
-    async function zoekSteam() {
-        const term = steamZoek.value.trim();
-        resultaten.hidden = true;
-        keuze.replaceChildren();
-        if (term.length < 2) {
+    function platformIcoon(id) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.classList.add('platform-icoon');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS(ns, 'use');
+        use.setAttribute('href', 'platforms.svg#' + id);
+        svg.append(use);
+        return svg;
+    }
+
+    function toonGame(game) {
+        const rij = document.createElement('li');
+        const kiezen = document.createElement('button');
+        kiezen.type = 'button';
+        kiezen.className = 'picker-game';
+        const cover = document.createElement('span');
+        cover.className = 'picker-cover';
+        cover.setAttribute('aria-hidden', 'true');
+        cover.textContent = 'GS';
+        if (game.miniatuur) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', () => img.remove(), { once: true });
+            img.src = game.miniatuur;
+            cover.append(img);
+        }
+
+        const tekst = document.createElement('span');
+        const naam = document.createElement('strong');
+        naam.textContent = game.naam;
+        const meta = document.createElement('small');
+        meta.textContent = [game.jaar, (game.platforms || [game.platform]).filter(Boolean).join(' / ')].filter(Boolean).join(' · ');
+        meta.hidden = !meta.textContent;
+        const iconen = { PC: 'pc', PlayStation: 'playstation', Xbox: 'xbox', Switch: 'switch' };
+        const ids = (game.platforms || [game.platform]).map(platform => iconen[platform]).filter(Boolean);
+        if (bron.value === 'steam') ids.unshift('steam');
+        if (ids.length) meta.prepend(...ids.map(platformIcoon));
+        const uitleg = document.createElement('small');
+        uitleg.textContent = game.omschrijving;
+        uitleg.hidden = !uitleg.textContent;
+        tekst.append(naam, meta, uitleg);
+        const actie = document.createElement('span');
+        actie.className = 'picker-actie';
+        actie.textContent = 'Kies →';
+        kiezen.append(cover, tekst, actie);
+
+        kiezen.addEventListener('click', () => {
+            const velden = { naam: game.naam, afbeelding_url: game.afbeelding, releasejaar: game.jaar, platform: game.platform };
+            for (const [id, waarde] of Object.entries(velden)) {
+                const veld = document.getElementById(id);
+                if (id !== 'naam' && veld.value && veld.value !== ingevuld.get(id)) continue;
+                veld.value = waarde || '';
+                ingevuld.set(id, veld.value);
+            }
+            zoek.value = game.naam;
+            reset();
+            melding.textContent = game.naam + ' ingevuld. Controleer de gamegegevens hieronder.';
+            document.getElementById('naam').focus();
+        });
+        rij.append(kiezen);
+        return rij;
+    }
+
+    async function zoeken() {
+        reset();
+        const q = zoek.value.trim();
+        if (q.length < 2) {
             melding.textContent = 'Typ minstens twee tekens.';
             return;
         }
 
-        knop.disabled = true;
+        const controller = new AbortController();
+        aanvraag = controller;
+        const params = new URLSearchParams({ q, bron: bron.value });
+        const sleutel = params.toString();
         melding.textContent = 'Zoeken…';
         try {
-            const antwoord = await fetch('steam-zoeken.php?q=' + encodeURIComponent(term));
-            if (!antwoord.ok) throw new Error();
-            const games = await antwoord.json();
-            if (games.length === 0) {
-                melding.textContent = 'Geen resultaten op Steam.';
-                return;
+            let games = cache.get(sleutel);
+            if (!games) {
+                const antwoord = await fetch('game-zoeken.php?' + sleutel, { signal: controller.signal });
+                if (!antwoord.ok) throw new Error();
+                games = await antwoord.json();
+                if (cache.size >= 24) cache.delete(cache.keys().next().value);
+                cache.set(sleutel, games);
             }
-
-            keuze.add(new Option('Kies een game', ''));
-            for (const game of games) keuze.add(new Option(game.naam, game.afbeelding));
-            resultaten.hidden = false;
-            melding.textContent = '';
+            if (controller.signal.aborted) return;
+            lijst.replaceChildren(...games.map(toonGame));
+            lijst.hidden = games.length === 0;
+            melding.textContent = games.length
+                ? games.length + (games.length === 1 ? ' resultaat' : ' resultaten')
+                : 'Geen games gevonden. Probeer een andere titel of catalogus.';
         } catch {
-            melding.textContent = 'Steam is tijdelijk niet bereikbaar.';
-        } finally {
-            knop.disabled = false;
+            if (!controller.signal.aborted) melding.textContent = 'Catalogus onbereikbaar. Kies een andere bron of vul de gegevens zelf in.';
         }
     }
 
-    knop.addEventListener('click', zoekSteam);
-    steamZoek.addEventListener('keydown', event => {
-        if (event.key !== 'Enter') return;
-        event.preventDefault();
-        if (!knop.disabled) zoekSteam();
+    knop.addEventListener('click', zoeken);
+    bron.addEventListener('change', () => { if (zoek.value.trim().length >= 2) zoeken(); });
+    zoek.addEventListener('input', () => {
+        reset();
+        if (zoek.value.trim().length >= 2) timer = setTimeout(zoeken, 500);
     });
-    keuze.addEventListener('change', () => {
-        if (!keuze.value) return;
-        document.getElementById('naam').value = keuze.selectedOptions[0].textContent;
-        document.getElementById('afbeelding_url').value = keuze.value;
+    zoek.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            zoeken();
+        } else if (event.key === 'ArrowDown' && !lijst.hidden) {
+            event.preventDefault();
+            lijst.querySelector('button')?.focus();
+        }
+    });
+    picker.addEventListener('keydown', event => {
+        if (event.target.matches('.picker-game') && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+            event.preventDefault();
+            const rij = event.target.closest('li');
+            const naast = event.key === 'ArrowDown' ? rij.nextElementSibling : rij.previousElementSibling;
+            if (naast) naast.querySelector('button').focus();
+            else if (event.key === 'ArrowUp') zoek.focus();
+            return;
+        }
+        if (event.key !== 'Escape') return;
+        reset();
+        zoek.focus();
     });
 }

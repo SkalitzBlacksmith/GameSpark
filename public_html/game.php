@@ -36,7 +36,7 @@ require __DIR__ . '/../app/header.php';
     </div>
     <dl class="game-gegevens">
         <?php foreach (['platform' => 'Platform', 'genre' => 'Genre', 'release_year' => 'Releasejaar', 'status' => 'Status', 'rating' => 'Beoordeling', 'recommended_by' => 'Aangeraden door', 'note' => 'Notitie'] as $veld => $label): ?>
-        <div><dt><?= escape($label) ?></dt><dd><?= ($game[$veld] ?? '') === '' ? '—' : escape($game[$veld]) . ($veld === 'rating' ? '/5' : '') ?></dd></div>
+        <div><dt><?= escape($label) ?></dt><dd><?= ($game[$veld] ?? '') === '' ? '—' : ($veld === 'platform' ? platformLabel($game[$veld]) : escape($game[$veld])) . ($veld === 'rating' ? '/5' : '') ?></dd></div>
         <?php endforeach; ?>
     </dl>
     <?php endif; ?>
