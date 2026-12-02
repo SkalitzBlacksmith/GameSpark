@@ -41,6 +41,24 @@ if ($ingediend) {
     }
     if ($fouten) {
         http_response_code(422);
+    } else {
+        $query = database()->prepare(
+            'INSERT INTO games (title, image_url, platform, genre, release_year, status, rating, note, recommended_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $query->execute([
+            $velden['naam'],
+            $velden['afbeelding_url'],
+            $velden['platform'],
+            $velden['genre'],
+            (int) $velden['releasejaar'],
+            $velden['status'],
+            $velden['rating'] === '' ? null : (int) $velden['rating'],
+            $velden['notitie'],
+            $velden['aangeraden_door'],
+        ]);
+        header('Location: overzicht.php');
+        exit;
     }
 }
 
