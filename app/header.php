@@ -7,8 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;display=swap">
-    <link rel="stylesheet" href="css/style.css?v=12">
-    <script defer src="js/script.js?v=7"></script>
+    <link rel="stylesheet" href="css/style.css?v=13">
+    <script defer src="js/script.js?v=8"></script>
 </head>
 <body>
 <header class="header">

@@ -28,6 +28,11 @@ function platformLabel(string $platform): string
         . $icon . '"></use></svg>' . escape($platform) . '</span>';
 }
 
+function platformLabels(?string $platformen): string
+{
+    return $platformen ? implode(' / ', array_map('platformLabel', explode('|', $platformen))) : '—';
+}
+
 function afbeeldingUrl(string $url): string
 {
     if (!filter_var($url, FILTER_VALIDATE_URL)) {
@@ -40,7 +45,11 @@ function filterGames(PDO $db, array $filters): array
 {
     $where = [];
     $waarden = [];
-    foreach (['platform', 'genre', 'status'] as $veld) {
+    if ($filters['platform'] !== '') {
+        $where[] = 'id IN (SELECT game_id FROM game_platforms WHERE platform = ?)';
+        $waarden[] = $filters['platform'];
+    }
+    foreach (['genre', 'status'] as $veld) {
         if ($filters[$veld] !== '') {
             $where[] = "$veld = ?";
             $waarden[] = $filters[$veld];
@@ -69,7 +78,7 @@ function filterGames(PDO $db, array $filters): array
         'rating-af' => 'rating DESC',
         default => 'title ASC',
     };
-    $sql = 'SELECT * FROM games' . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
+    $sql = 'SELECT * FROM games_met_platformen' . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
     $query = $db->prepare($sql . ' ORDER BY ' . $sortering . ', id ASC');
     foreach ($waarden as $index => $waarde) {
         $query->bindValue($index + 1, $waarde, is_int($waarde) ? PDO::PARAM_INT : PDO::PARAM_STR);

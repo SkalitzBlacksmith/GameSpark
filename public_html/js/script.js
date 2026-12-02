@@ -112,12 +112,18 @@ if (picker) {
         kiezen.append(cover, tekst, actie);
 
         kiezen.addEventListener('click', () => {
-            const velden = { naam: game.naam, afbeelding_url: game.afbeelding, releasejaar: game.jaar, platform: game.platform };
+            const velden = { naam: game.naam, afbeelding_url: game.afbeelding, releasejaar: game.jaar };
             for (const [id, waarde] of Object.entries(velden)) {
                 const veld = document.getElementById(id);
                 if (id !== 'naam' && veld.value && veld.value !== ingevuld.get(id)) continue;
                 veld.value = waarde || '';
                 ingevuld.set(id, veld.value);
+            }
+            const opties = [...document.querySelectorAll('input[name="platformen[]"]')];
+            const geselecteerd = opties.filter(optie => optie.checked).map(optie => optie.value).join('|');
+            if (!geselecteerd || geselecteerd === ingevuld.get('platformen')) {
+                for (const optie of opties) optie.checked = (game.platforms || []).includes(optie.value);
+                ingevuld.set('platformen', opties.filter(optie => optie.checked).map(optie => optie.value).join('|'));
             }
             zoek.value = game.naam;
             reset();

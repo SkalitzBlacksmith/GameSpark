@@ -7,7 +7,7 @@ $game = false;
 $melding = 'Deze game is niet gevonden.';
 if ($id !== false) {
     try {
-        $query = database()->prepare('SELECT * FROM games WHERE id = ?');
+        $query = database()->prepare('SELECT * FROM games_met_platformen WHERE id = ?');
         $query->execute([$id]);
         $game = $query->fetch();
     } catch (PDOException $fout) {
@@ -35,8 +35,8 @@ require __DIR__ . '/../app/header.php';
         </div>
     </div>
     <dl class="game-gegevens">
-        <?php foreach (['platform' => 'Platform', 'genre' => 'Genre', 'release_year' => 'Releasejaar', 'status' => 'Status', 'rating' => 'Beoordeling', 'recommended_by' => 'Aangeraden door', 'note' => 'Notitie'] as $veld => $label): ?>
-        <div><dt><?= escape($label) ?></dt><dd><?= ($game[$veld] ?? '') === '' ? '—' : ($veld === 'platform' ? platformLabel($game[$veld]) : escape($game[$veld])) . ($veld === 'rating' ? '/5' : '') ?></dd></div>
+        <?php foreach (['platformen' => 'Platformen', 'genre' => 'Genre', 'release_year' => 'Releasejaar', 'status' => 'Status', 'rating' => 'Beoordeling', 'recommended_by' => 'Aangeraden door', 'note' => 'Notitie'] as $veld => $label): ?>
+        <div><dt><?= escape($label) ?></dt><dd><?= ($game[$veld] ?? '') === '' ? '—' : ($veld === 'platformen' ? platformLabels($game[$veld]) : escape($game[$veld])) . ($veld === 'rating' ? '/5' : '') ?></dd></div>
         <?php endforeach; ?>
     </dl>
     <?php endif; ?>

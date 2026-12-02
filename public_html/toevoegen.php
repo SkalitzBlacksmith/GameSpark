@@ -3,10 +3,11 @@ require __DIR__ . '/../app/games.php';
 require __DIR__ . '/../app/database.php';
 
 $velden = [
-    'naam' => '', 'releasejaar' => '', 'platform' => '', 'genre' => '',
+    'naam' => '', 'releasejaar' => '', 'genre' => '',
     'afbeelding_url' => '', 'status' => '', 'rating' => '', 'aangeraden_door' => '', 'notitie' => '',
 ];
 $fouten = [];
+$platformen = [];
 $ingediend = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($ingediend) {
     foreach ($velden as $veld => $_) {
@@ -22,7 +23,14 @@ if ($ingediend) {
     if (!preg_match('/^[1-9][0-9]{3}$/D', $velden['releasejaar'])) {
         $fouten['releasejaar'] = 'Vul een jaartal van vier cijfers in, bijvoorbeeld 2021.';
     }
-    foreach (['platform' => PLATFORMS, 'status' => STATUSSEN, 'genre' => ['', ...GENRES]] as $veld => $opties) {
+    $keuzes = $_POST['platformen'] ?? [];
+    if (is_array($keuzes)) {
+        $platformen = array_values(array_intersect(PLATFORMS, array_filter($keuzes, 'is_string')));
+    }
+    if (!$platformen || !is_array($keuzes) || count($platformen) !== count($keuzes)) {
+        $fouten['platformen'] = 'Kies minstens één geldig platform.';
+    }
+    foreach (['status' => STATUSSEN, 'genre' => ['', ...GENRES]] as $veld => $opties) {
         if (!in_array($velden[$veld], $opties, true)) {
             $fouten[$veld] = 'Kies een geldige optie.';
         }
@@ -43,14 +51,16 @@ if ($ingediend) {
         http_response_code(422);
     } else {
         try {
-            $query = database()->prepare(
+            $db = database();
+            $db->beginTransaction();
+            $query = $db->prepare(
                 'INSERT INTO games (title, image_url, platform, genre, release_year, status, rating, note, recommended_by)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $query->execute([
                 $velden['naam'],
                 $velden['afbeelding_url'],
-                $velden['platform'],
+                $platformen[0],
                 $velden['genre'],
                 (int) $velden['releasejaar'],
                 $velden['status'],
@@ -58,9 +68,18 @@ if ($ingediend) {
                 $velden['notitie'],
                 $velden['aangeraden_door'],
             ]);
-            header('Location: overzicht.php');
+            $gameId = $db->lastInsertId();
+            $koppel = $db->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)');
+            foreach (array_slice($platformen, 1) as $platform) {
+                $koppel->execute([$gameId, $platform]);
+            }
+            $db->commit();
+            header('Location: overzicht.php', true, 303);
             exit;
         } catch (PDOException $uitzondering) {
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             if ($uitzondering->getCode() === '23000') {
                 $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
                 http_response_code(422);
@@ -76,7 +95,7 @@ if ($ingediend) {
 function invoer(string $veld, string $label, string $type, string $waarde, array $fouten, array $opties = []): void
 {
     $fout = $fouten[$veld] ?? '';
-    $verplicht = in_array($veld, ['naam', 'releasejaar', 'platform', 'status'], true);
+    $verplicht = in_array($veld, ['naam', 'releasejaar', 'status'], true);
     $koppeling = $fout ? ' aria-invalid="true" aria-describedby="' . escape($veld) . '-fout"' : '';
     $attributen = ' id="' . escape($veld) . '" name="' . escape($veld) . '"' . ($verplicht ? ' required' : '') . $koppeling;
     ?>
@@ -124,7 +143,15 @@ require __DIR__ . '/../app/header.php';
                 <?php invoer('releasejaar', 'Releasejaar (4 cijfers)', 'text', $velden['releasejaar'], $fouten); ?>
             </div>
             <div class="rij">
-                <?php invoer('platform', 'Platform', 'select', $velden['platform'], $fouten, PLATFORMS); ?>
+                <fieldset class="platform-keuze"<?= isset($fouten['platformen']) ? ' aria-describedby="platform-fout"' : '' ?>>
+                    <legend>Platformen *</legend>
+                    <?php foreach (PLATFORMS as $platform): ?>
+                    <label><input type="checkbox" name="platformen[]" value="<?= escape($platform) ?>" <?= in_array($platform, $platformen, true) ? 'checked' : '' ?>> <?= escape($platform) ?></label>
+                    <?php endforeach; ?>
+                    <?php if (isset($fouten['platformen'])): ?>
+                    <p class="veld-fout" id="platform-fout"><?= escape($fouten['platformen']) ?></p>
+                    <?php endif; ?>
+                </fieldset>
                 <?php invoer('genre', 'Genre', 'select', $velden['genre'], $fouten, GENRES); ?>
             </div>
             <?php invoer('afbeelding_url', 'Afbeelding-URL', 'url', $velden['afbeelding_url'], $fouten); ?>

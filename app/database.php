@@ -12,5 +12,9 @@ function database(): PDO
     if (!$db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'games'")->fetchColumn()) {
         $db->exec(file_get_contents(__DIR__ . '/schema.sql'));
     }
+    $db->exec('PRAGMA foreign_keys = ON');
+    if (!$db->query("SELECT 1 FROM sqlite_master WHERE type = 'view' AND name = 'games_met_platformen'")->fetchColumn()) {
+        $db->exec(file_get_contents(__DIR__ . '/platformen.sql'));
+    }
     return $db;
 }

@@ -6,8 +6,8 @@ $recent = [];
 $actief = false;
 try {
     $db = database();
-    $recent = $db->query('SELECT id, title, image_url, platform, status, rating FROM games ORDER BY id DESC LIMIT 4')->fetchAll();
-    $query = $db->prepare('SELECT * FROM games WHERE status = ? ORDER BY id DESC LIMIT 1');
+    $recent = $db->query('SELECT id, title, image_url, platformen, status, rating FROM games_met_platformen ORDER BY id DESC LIMIT 4')->fetchAll();
+    $query = $db->prepare('SELECT * FROM games_met_platformen WHERE status = ? ORDER BY id DESC LIMIT 1');
     $query->execute(['Speelt nu']);
     $actief = $query->fetch();
 } catch (PDOException $fout) {
@@ -34,7 +34,7 @@ require __DIR__ . '/../app/header.php';
             <div class="uitgelicht-info">
                 <p class="label">Verder spelen</p>
                 <h2><?= escape($game['title']) ?></h2>
-                <p><?= platformLabel($game['platform']) ?> · <?= escape($game['genre']) ?> · <?= escape($game['release_year']) ?></p>
+                <p><?= platformLabels($game['platformen']) ?> · <?= escape($game['genre']) ?> · <?= escape($game['release_year']) ?></p>
                 <a class="knop" href="game.php?id=<?= (int) $game['id'] ?>">Openen</a>
             </div>
         </section>
@@ -46,7 +46,7 @@ require __DIR__ . '/../app/header.php';
         <div class="sectiekop"><h2>Recent toegevoegd</h2><a class="terug" href="overzicht.php">Alle games →</a></div>
         <ul class="recent-games">
             <?php $breedBeeld = false; foreach ($recent as $game): ?>
-            <li><a href="game.php?id=<?= (int) $game['id'] ?>"><?php require __DIR__ . '/../app/thumbnail.php'; ?><strong><?= escape($game['title']) ?></strong><small><?= platformLabel($game['platform']) ?> · <?= escape($game['status']) ?></small><span class="recent-score"><?= $game['rating'] === null ? '—' : (int) $game['rating'] . '/5' ?></span></a></li>
+            <li><a href="game.php?id=<?= (int) $game['id'] ?>"><?php require __DIR__ . '/../app/thumbnail.php'; ?><strong><?= escape($game['title']) ?></strong><small><?= platformLabels($game['platformen']) ?> · <?= escape($game['status']) ?></small><span class="recent-score"><?= $game['rating'] === null ? '—' : (int) $game['rating'] . '/5' ?></span></a></li>
             <?php endforeach; ?>
         </ul>
     </section>
