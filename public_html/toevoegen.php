@@ -42,23 +42,34 @@ if ($ingediend) {
     if ($fouten) {
         http_response_code(422);
     } else {
-        $query = database()->prepare(
-            'INSERT INTO games (title, image_url, platform, genre, release_year, status, rating, note, recommended_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        );
-        $query->execute([
-            $velden['naam'],
-            $velden['afbeelding_url'],
-            $velden['platform'],
-            $velden['genre'],
-            (int) $velden['releasejaar'],
-            $velden['status'],
-            $velden['rating'] === '' ? null : (int) $velden['rating'],
-            $velden['notitie'],
-            $velden['aangeraden_door'],
-        ]);
-        header('Location: overzicht.php');
-        exit;
+        try {
+            $query = database()->prepare(
+                'INSERT INTO games (title, image_url, platform, genre, release_year, status, rating, note, recommended_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $query->execute([
+                $velden['naam'],
+                $velden['afbeelding_url'],
+                $velden['platform'],
+                $velden['genre'],
+                (int) $velden['releasejaar'],
+                $velden['status'],
+                $velden['rating'] === '' ? null : (int) $velden['rating'],
+                $velden['notitie'],
+                $velden['aangeraden_door'],
+            ]);
+            header('Location: overzicht.php');
+            exit;
+        } catch (PDOException $uitzondering) {
+            if ($uitzondering->getCode() === '23000') {
+                $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
+                http_response_code(422);
+            } else {
+                error_log($uitzondering->getMessage());
+                http_response_code(503);
+                $fouten['naam'] = 'Opslaan lukt nu niet. Probeer het later opnieuw.';
+            }
+        }
     }
 }
 
