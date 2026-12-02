@@ -172,7 +172,7 @@ textarea { resize: vertical; }
 .recent-games small { grid-column: 2; }
 .recent-score { grid-column: 3; }
 .game-picker { background: var(--achtergrond); border: 1px solid var(--rand); border-radius: 4px; padding: 12px; margin-bottom: 16px; }
-.picker-invoer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, .34fr) auto; gap: 8px; align-items: end; }
+.picker-invoer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 #catalogus-melding { color: var(--gedempt); font-size: .82rem; margin-top: 8px; }
 #catalogus-melding:empty { margin-top: 0; }
 .picker-resultaten { list-style: none; margin: 8px 0 0; padding: 0; max-height: 360px; overflow: auto; }
@@ -186,8 +186,7 @@ textarea { resize: vertical; }
 .picker-actie { color: var(--link); font-size: .8rem; white-space: nowrap; }
 @media (max-width: 700px) {
     .uitgelicht-info { padding-inline: 12px; }
-    .picker-invoer { grid-template-columns: minmax(0, 1fr) auto; }
-    .picker-invoer label:first-child { grid-column: 1 / -1; }
+    .picker-invoer { grid-template-columns: 1fr; }
 }
 
 .platform-label { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; }

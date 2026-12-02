@@ -47,7 +47,6 @@ const picker = document.getElementById('game-picker');
 if (picker) {
     picker.hidden = false;
     const zoek = document.getElementById('catalogus-zoek');
-    const bron = document.getElementById('catalogus-bron');
     const knop = document.getElementById('catalogus-knop');
     const lijst = document.getElementById('catalogus-resultaten');
     const melding = document.getElementById('catalogus-melding');
@@ -102,7 +101,6 @@ if (picker) {
         meta.hidden = !meta.textContent;
         const iconen = { PC: 'pc', PlayStation: 'playstation', Xbox: 'xbox', Switch: 'switch' };
         const ids = (game.platforms || [game.platform]).map(platform => iconen[platform]).filter(Boolean);
-        if (bron.value === 'steam') ids.unshift('steam');
         if (ids.length) meta.prepend(...ids.map(platformIcoon));
         const uitleg = document.createElement('small');
         uitleg.textContent = game.omschrijving;
@@ -140,7 +138,7 @@ if (picker) {
 
         const controller = new AbortController();
         aanvraag = controller;
-        const params = new URLSearchParams({ q, bron: bron.value });
+        const params = new URLSearchParams({ q });
         const sleutel = params.toString();
         melding.textContent = 'Zoeken…';
         try {
@@ -157,14 +155,13 @@ if (picker) {
             lijst.hidden = games.length === 0;
             melding.textContent = games.length
                 ? games.length + (games.length === 1 ? ' resultaat' : ' resultaten')
-                : 'Geen games gevonden. Probeer een andere titel of catalogus.';
+                : 'Geen games gevonden. Probeer een andere titel.';
         } catch {
-            if (!controller.signal.aborted) melding.textContent = 'Catalogus onbereikbaar. Kies een andere bron of vul de gegevens zelf in.';
+            if (!controller.signal.aborted) melding.textContent = 'Wikipedia is tijdelijk onbereikbaar. Je kunt de gegevens zelf invullen.';
         }
     }
 
     knop.addEventListener('click', zoeken);
-    bron.addEventListener('change', () => { if (zoek.value.trim().length >= 2) zoeken(); });
     zoek.addEventListener('input', () => {
         reset();
         if (zoek.value.trim().length >= 2) timer = setTimeout(zoeken, 500);

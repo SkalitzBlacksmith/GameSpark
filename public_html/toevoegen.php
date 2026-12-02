@@ -113,8 +113,7 @@ require __DIR__ . '/../app/header.php';
             <legend>Gegevens</legend>
             <div class="game-picker" id="game-picker" hidden>
                 <div class="picker-invoer">
-                    <label>Zoek een game<input id="catalogus-zoek" type="search" minlength="2" maxlength="80" placeholder="Bijv. Bloodborne" autocomplete="off"></label>
-                    <label>Catalogus<select id="catalogus-bron"><option value="wiki">Wikipedia</option><option value="steam">Steam</option></select></label>
+                    <label>Zoek op Wikipedia<input id="catalogus-zoek" type="search" minlength="2" maxlength="80" placeholder="Bijv. Bloodborne" autocomplete="off"></label>
                     <button class="knop" id="catalogus-knop" type="button">Zoeken</button>
                 </div>
                 <p id="catalogus-melding" role="status"></p>
