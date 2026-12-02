@@ -107,7 +107,7 @@ require __DIR__ . '/../app/header.php';
     <div class="pagina-kop"><h1>Nieuwe game toevoegen</h1></div>
     <form class="formulier" method="post" action="toevoegen.php" novalidate>
         <?php if ($ingediend): ?>
-        <p class="melding" role="status"><?= $fouten ? 'Controleer de gemarkeerde velden.' : 'De invoer is geldig. Er is nog geen game opgeslagen.' ?></p>
+        <p class="melding" role="status">Controleer de gemarkeerde velden.</p>
         <?php endif; ?>
         <fieldset>
             <legend>Gegevens</legend>
@@ -141,7 +141,7 @@ require __DIR__ . '/../app/header.php';
         </fieldset>
         <div class="formulier-knoppen">
             <a href="overzicht.php" class="knop">Annuleren</a>
-            <button class="knop knop-primair">Invoer controleren</button>
+            <button class="knop knop-primair">Game toevoegen</button>
         </div>
     </form>
 </main>
