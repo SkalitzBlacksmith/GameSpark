@@ -41,6 +41,22 @@ if ($game) {
     $platformen = $game['platformen'] ? explode('|', $game['platformen']) : [];
 }
 
+$ingediend = $game && $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($ingediend) {
+    foreach ($velden as $veld => $_) {
+        $velden[$veld] = tekst($_POST, $veld);
+    }
+    if ($velden['naam'] === '' || mb_strlen($velden['naam']) > 150) {
+        $fouten['naam'] = 'Vul een naam van maximaal 150 tekens in.';
+    }
+    if (!preg_match('/^[1-9][0-9]{3}$/D', $velden['releasejaar'])) {
+        $fouten['releasejaar'] = 'Vul een jaartal van vier cijfers in, bijvoorbeeld 2021.';
+    }
+    if ($fouten) {
+        http_response_code(422);
+    }
+}
+
 function invoer(string $veld, string $label, string $type, string $waarde, array $fouten, array $opties = []): void
 {
     $fout = $fouten[$veld] ?? '';
