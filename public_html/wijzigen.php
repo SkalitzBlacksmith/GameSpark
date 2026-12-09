@@ -80,6 +80,18 @@ if ($ingediend) {
     if (mb_strlen($velden['intro']) > 1000) {
         $fouten['intro'] = 'Gebruik maximaal 1000 tekens.';
     }
+    if (!isset($fouten['naam']) && !isset($fouten['releasejaar'])) {
+        try {
+            $dubbel = database()->prepare('SELECT id FROM games WHERE title = ? AND release_year = ? AND id != ?');
+            $dubbel->execute([$velden['naam'], (int) $velden['releasejaar'], $game['id']]);
+            if ($dubbel->fetch()) {
+                $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
+            }
+        } catch (PDOException $uitzondering) {
+            error_log($uitzondering->getMessage());
+            $fouten['naam'] = 'Controleren lukt nu niet. Probeer het later opnieuw.';
+        }
+    }
     if ($fouten) {
         http_response_code(422);
     }
