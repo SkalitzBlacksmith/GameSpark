@@ -33,6 +33,7 @@ small, .hint, .teller, .aantal { color: var(--gedempt); }
 .pagina-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .knop, input, select, textarea { border: 1px solid var(--rand); border-radius: 4px; color: var(--tekst); font: inherit; background: var(--vlak); }
 .knop { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; min-height: 44px; font-weight: 650; cursor: pointer; }
+.knop-verwijderen, .knop-verwijderen:hover { border-color: var(--fout); color: #ffb4b4; }
 .knop:hover { border-color: var(--accent); }
 .knop-primair { background: var(--accent); color: #fff; border-color: var(--accent); }
 label { display: block; color: var(--gedempt); font-weight: 650; font-size: .84rem; min-width: 0; }
