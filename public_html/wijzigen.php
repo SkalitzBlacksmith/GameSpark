@@ -52,6 +52,34 @@ if ($ingediend) {
     if (!preg_match('/^[1-9][0-9]{3}$/D', $velden['releasejaar'])) {
         $fouten['releasejaar'] = 'Vul een jaartal van vier cijfers in, bijvoorbeeld 2021.';
     }
+    $platformen = [];
+    $keuzes = $_POST['platformen'] ?? [];
+    if (is_array($keuzes)) {
+        $platformen = array_values(array_intersect(PLATFORMS, array_filter($keuzes, 'is_string')));
+    }
+    if (!$platformen || !is_array($keuzes) || count($platformen) !== count($keuzes)) {
+        $fouten['platformen'] = 'Kies minstens één geldig platform.';
+    }
+    foreach (['status' => STATUSSEN, 'genre' => ['', ...GENRES]] as $veld => $opties) {
+        if (!in_array($velden[$veld], $opties, true)) {
+            $fouten[$veld] = 'Kies een geldige optie.';
+        }
+    }
+    if ($velden['rating'] !== '' && !in_array($velden['rating'], ['1', '2', '3', '4', '5'], true)) {
+        $fouten['rating'] = 'Kies een geheel getal van 1 tot en met 5.';
+    }
+    if ($velden['afbeelding_url'] !== '' && (strlen($velden['afbeelding_url']) > 2048 || afbeeldingUrl($velden['afbeelding_url']) === '')) {
+        $fouten['afbeelding_url'] = 'Vul een geldige http- of https-link in.';
+    }
+    if (mb_strlen($velden['notitie']) > 280) {
+        $fouten['notitie'] = 'Gebruik maximaal 280 tekens.';
+    }
+    if (mb_strlen($velden['aangeraden_door']) > 100) {
+        $fouten['aangeraden_door'] = 'Gebruik maximaal 100 tekens.';
+    }
+    if (mb_strlen($velden['intro']) > 1000) {
+        $fouten['intro'] = 'Gebruik maximaal 1000 tekens.';
+    }
     if ($fouten) {
         http_response_code(422);
     }
@@ -106,12 +134,16 @@ require __DIR__ . '/../app/header.php';
                     <?php foreach (PLATFORMS as $platform): ?>
                     <label><input type="checkbox" name="platformen[]" value="<?= escape($platform) ?>" <?= in_array($platform, $platformen, true) ? 'checked' : '' ?>> <?= escape($platform) ?></label>
                     <?php endforeach; ?>
+                    <?php if (isset($fouten['platformen'])): ?>
+                    <p class="veld-fout" id="platform-fout"><?= escape($fouten['platformen']) ?></p>
+                    <?php endif; ?>
                 </fieldset>
                 <?php invoer('genre', 'Genre', 'select', $velden['genre'], $fouten, GENRES); ?>
             </div>
             <div class="veld">
                 <label for="intro">Korte beschrijving</label>
                 <textarea id="intro" name="intro" rows="3" maxlength="1000"><?= escape($velden['intro']) ?></textarea>
+                <?php if (isset($fouten['intro'])): ?><p class="veld-fout"><?= escape($fouten['intro']) ?></p><?php endif; ?>
                 <input type="hidden" name="wikipedia_id" id="wikipedia_id" value="<?= escape($velden['wikipedia_id']) ?>">
             </div>
             <?php invoer('afbeelding_url', 'Afbeelding-URL', 'url', $velden['afbeelding_url'], $fouten); ?>
