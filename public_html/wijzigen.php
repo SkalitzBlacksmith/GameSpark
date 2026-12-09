@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../app/games.php';
 require __DIR__ . '/../app/database.php';
+require __DIR__ . '/../app/formulier-sessie.php';
 
 $id = filter_var(tekst($_GET, 'id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $game = false;
@@ -16,7 +17,7 @@ if ($id !== false) {
         http_response_code(503);
     }
 }
-if (!$game) {
+if (!$game && http_response_code() !== 503) {
     http_response_code(404);
 }
 
@@ -82,20 +83,6 @@ if ($ingediend) {
     if (mb_strlen($velden['intro']) > 1000) {
         $fouten['intro'] = 'Gebruik maximaal 1000 tekens.';
     }
-    if (!isset($fouten['naam']) && !isset($fouten['releasejaar'])) {
-        try {
-            $db = database();
-            $dubbel = $db->prepare('SELECT id FROM games WHERE title = ? AND release_year = ? AND id != ?');
-            $dubbel->execute([$velden['naam'], (int) $velden['releasejaar'], $game['id']]);
-            if ($dubbel->fetch()) {
-                $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
-            }
-            $dubbel = null;
-        } catch (PDOException $uitzondering) {
-            error_log($uitzondering->getMessage());
-            $fouten['naam'] = 'Controleren lukt nu niet. Probeer het later opnieuw.';
-        }
-    }
     if ($fouten) {
         http_response_code(422);
     } else {
@@ -117,6 +104,18 @@ if ($ingediend) {
                 $velden['aangeraden_door'],
                 $game['id'],
             ]);
+            $db->prepare('DELETE FROM game_platforms WHERE game_id = ?')->execute([$id]);
+            $koppel = $db->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)');
+            foreach ($platformen as $platform) {
+                $koppel->execute([$id, $platform]);
+            }
+            if ($velden['intro'] === '') {
+                $db->prepare('DELETE FROM game_intros WHERE game_id = ?')->execute([$id]);
+            } else {
+                $db->prepare('INSERT INTO game_intros (game_id, intro, wikipedia_id) VALUES (?, ?, ?)
+                    ON CONFLICT (game_id) DO UPDATE SET intro = excluded.intro')
+                    ->execute([$id, $velden['intro'], $game['wikipedia_id']]);
+            }
             $db->commit();
             header('Location: game.php?id=' . (int) $game['id'], true, 303);
             exit;
@@ -124,9 +123,15 @@ if ($ingediend) {
             if (isset($db) && $db->inTransaction()) {
                 $db->rollBack();
             }
-            error_log($uitzondering->getMessage());
-            http_response_code(503);
-            $fouten['naam'] = 'Opslaan lukt nu niet. Probeer het later opnieuw.';
+            if ($uitzondering->getCode() === '23000'
+                && str_contains($uitzondering->getMessage(), 'games.title, games.release_year')) {
+                $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
+                http_response_code(422);
+            } else {
+                error_log($uitzondering->getMessage());
+                http_response_code(503);
+                $fouten['naam'] = 'Opslaan lukt nu niet. Probeer het later opnieuw.';
+            }
         }
     }
 }
@@ -168,6 +173,7 @@ require __DIR__ . '/../app/header.php';
     <?php else: ?>
     <div class="pagina-kop"><h1>Game aanpassen</h1></div>
     <form class="formulier" method="post" action="wijzigen.php?id=<?= (int) $game['id'] ?>" novalidate>
+        <input type="hidden" name="csrf" value="<?= escape($_SESSION['csrf']) ?>">
         <fieldset>
             <legend>Gegevens</legend>
             <div class="rij">
@@ -190,7 +196,6 @@ require __DIR__ . '/../app/header.php';
                 <label for="intro">Korte beschrijving</label>
                 <textarea id="intro" name="intro" rows="3" maxlength="1000"><?= escape($velden['intro']) ?></textarea>
                 <?php if (isset($fouten['intro'])): ?><p class="veld-fout"><?= escape($fouten['intro']) ?></p><?php endif; ?>
-                <input type="hidden" name="wikipedia_id" id="wikipedia_id" value="<?= escape($velden['wikipedia_id']) ?>">
             </div>
             <?php invoer('afbeelding_url', 'Afbeelding-URL', 'url', $velden['afbeelding_url'], $fouten); ?>
         </fieldset>

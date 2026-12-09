@@ -43,6 +43,7 @@ require __DIR__ . '/../app/header.php';
         <?php endif; ?>
     </section>
     <?php endif; ?>
+    <p><a class="knop" href="wijzigen.php?id=<?= (int) $game['id'] ?>">Game bewerken</a></p>
     <dl class="game-gegevens">
         <?php foreach (['platformen' => 'Platformen', 'genre' => 'Genre', 'release_year' => 'Releasejaar', 'status' => 'Status', 'rating' => 'Beoordeling', 'recommended_by' => 'Aangeraden door', 'note' => 'Notitie'] as $veld => $label): ?>
         <div><dt><?= escape($label) ?></dt><dd><?= ($game[$veld] ?? '') === '' ? '—' : ($veld === 'platformen' ? platformLabels($game[$veld]) : escape($game[$veld])) . ($veld === 'rating' ? '/5' : '') ?></dd></div>
