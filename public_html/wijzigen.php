@@ -6,9 +6,11 @@ $id = filter_var(tekst($_GET, 'id'), FILTER_VALIDATE_INT, ['options' => ['min_ra
 $game = false;
 if ($id !== false) {
     try {
-        $query = database()->prepare('SELECT games_met_platformen.*, intro, wikipedia_id FROM games_met_platformen LEFT JOIN game_intros ON game_id = id WHERE id = ?');
+        $db = database();
+        $query = $db->prepare('SELECT games_met_platformen.*, intro, wikipedia_id FROM games_met_platformen LEFT JOIN game_intros ON game_id = id WHERE id = ?');
         $query->execute([$id]);
         $game = $query->fetch();
+        $query->closeCursor();
     } catch (PDOException $fout) {
         error_log($fout->getMessage());
         http_response_code(503);
@@ -82,11 +84,13 @@ if ($ingediend) {
     }
     if (!isset($fouten['naam']) && !isset($fouten['releasejaar'])) {
         try {
-            $dubbel = database()->prepare('SELECT id FROM games WHERE title = ? AND release_year = ? AND id != ?');
+            $db = database();
+            $dubbel = $db->prepare('SELECT id FROM games WHERE title = ? AND release_year = ? AND id != ?');
             $dubbel->execute([$velden['naam'], (int) $velden['releasejaar'], $game['id']]);
             if ($dubbel->fetch()) {
                 $fouten['naam'] = 'Deze game bestaat al (zelfde naam en jaar).';
             }
+            $dubbel = null;
         } catch (PDOException $uitzondering) {
             error_log($uitzondering->getMessage());
             $fouten['naam'] = 'Controleren lukt nu niet. Probeer het later opnieuw.';
@@ -94,6 +98,36 @@ if ($ingediend) {
     }
     if ($fouten) {
         http_response_code(422);
+    } else {
+        try {
+            $db ??= database();
+            $db->beginTransaction();
+            $db->prepare(
+                'UPDATE games SET title = ?, image_url = ?, platform = ?, genre = ?, release_year = ?,
+                 status = ?, rating = ?, note = ?, recommended_by = ? WHERE id = ?'
+            )->execute([
+                $velden['naam'],
+                $velden['afbeelding_url'],
+                $platformen[0],
+                $velden['genre'],
+                (int) $velden['releasejaar'],
+                $velden['status'],
+                $velden['rating'] === '' ? null : (int) $velden['rating'],
+                $velden['notitie'],
+                $velden['aangeraden_door'],
+                $game['id'],
+            ]);
+            $db->commit();
+            header('Location: game.php?id=' . (int) $game['id'], true, 303);
+            exit;
+        } catch (PDOException $uitzondering) {
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            error_log($uitzondering->getMessage());
+            http_response_code(503);
+            $fouten['naam'] = 'Opslaan lukt nu niet. Probeer het later opnieuw.';
+        }
     }
 }
 
