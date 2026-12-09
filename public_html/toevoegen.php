@@ -1,6 +1,9 @@
 <?php
 require __DIR__ . '/../app/games.php';
 require __DIR__ . '/../app/database.php';
+require __DIR__ . '/../app/formulier-sessie.php';
+
+$snel = tekst($_GET, 'snel') === '1';
 
 $velden = [
     'naam' => '', 'releasejaar' => '', 'genre' => '',
@@ -11,10 +14,17 @@ $platformen = [];
 $ingediend = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($ingediend) {
     foreach ($velden as $veld => $_) {
+        if ($snel && !in_array($veld, ['naam', 'releasejaar'], true)) {
+            continue;
+        }
         $velden[$veld] = tekst($_POST, $veld);
         if (isset($_POST[$veld]) && !is_string($_POST[$veld])) {
             $fouten[$veld] = 'Ongeldige invoer.';
         }
+    }
+
+    if ($snel) {
+        $velden['status'] = 'Wishlist';
     }
 
     if ($velden['naam'] === '' || mb_strlen($velden['naam']) > 150) {
@@ -129,17 +139,19 @@ function invoer(string $veld, string $label, string $type, string $waarde, array
     <?php
 }
 
-$pagina = 'Nieuwe game toevoegen';
+$pagina = $snel ? 'Game op wishlist zetten' : 'Nieuwe game toevoegen';
 require __DIR__ . '/../app/header.php';
 ?>
 <main class="container">
-    <div class="pagina-kop"><h1>Nieuwe game toevoegen</h1></div>
-    <form class="formulier" method="post" action="toevoegen.php" novalidate>
+    <div class="pagina-kop"><h1><?= escape($pagina) ?></h1></div>
+    <form class="formulier" method="post" action="toevoegen.php<?= $snel ? '?snel=1' : '' ?>" novalidate>
+        <input type="hidden" name="csrf" value="<?= escape($_SESSION['csrf']) ?>">
         <?php if ($ingediend): ?>
         <p class="melding" role="status">Controleer de gemarkeerde velden.</p>
         <?php endif; ?>
         <fieldset>
             <legend>Gegevens</legend>
+            <?php if (!$snel): ?>
             <div class="game-picker" id="game-picker" hidden>
                 <div class="picker-invoer">
                     <label>Zoek op Wikipedia<input id="catalogus-zoek" type="search" minlength="2" maxlength="80" placeholder="Bijv. Bloodborne" autocomplete="off"></label>
@@ -148,6 +160,7 @@ require __DIR__ . '/../app/header.php';
                 <p id="catalogus-melding" role="status"></p>
                 <ul class="picker-resultaten" id="catalogus-resultaten" aria-label="Zoekresultaten" hidden></ul>
             </div>
+            <?php endif; ?>
             <div class="rij">
                 <?php invoer('naam', 'Naam', 'text', $velden['naam'], $fouten); ?>
                 <?php invoer('releasejaar', 'Releasejaar (4 cijfers)', 'text', $velden['releasejaar'], $fouten); ?>
@@ -162,8 +175,9 @@ require __DIR__ . '/../app/header.php';
                     <p class="veld-fout" id="platform-fout"><?= escape($fouten['platformen']) ?></p>
                     <?php endif; ?>
                 </fieldset>
-                <?php invoer('genre', 'Genre', 'select', $velden['genre'], $fouten, GENRES); ?>
+                <?php if (!$snel) invoer('genre', 'Genre', 'select', $velden['genre'], $fouten, GENRES); ?>
             </div>
+            <?php if (!$snel): ?>
             <div class="veld">
                 <label for="intro">Korte beschrijving</label>
                 <textarea id="intro" name="intro" rows="3" maxlength="1000"><?= escape($velden['intro']) ?></textarea>
@@ -171,7 +185,9 @@ require __DIR__ . '/../app/header.php';
                 <input type="hidden" name="wikipedia_id" id="wikipedia_id" value="<?= escape($velden['wikipedia_id']) ?>">
             </div>
             <?php invoer('afbeelding_url', 'Afbeelding-URL', 'url', $velden['afbeelding_url'], $fouten); ?>
+            <?php endif; ?>
         </fieldset>
+        <?php if (!$snel): ?>
         <fieldset>
             <legend>Voortgang</legend>
             <div class="rij">
@@ -182,9 +198,10 @@ require __DIR__ . '/../app/header.php';
             <?php invoer('aangeraden_door', 'Aangeraden door', 'text', $velden['aangeraden_door'], $fouten); ?>
             <?php invoer('notitie', 'Notitie', 'textarea', $velden['notitie'], $fouten); ?>
         </fieldset>
+        <?php endif; ?>
         <div class="formulier-knoppen">
             <a href="overzicht.php" class="knop">Annuleren</a>
-            <button class="knop knop-primair">Game toevoegen</button>
+            <button class="knop knop-primair"><?= $snel ? 'Op wishlist zetten' : 'Game toevoegen' ?></button>
         </div>
     </form>
 </main>

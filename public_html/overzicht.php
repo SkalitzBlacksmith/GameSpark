@@ -31,6 +31,23 @@ if (!$scoreFout) {
         $databaseFout = true;
     }
 }
+if (tekst($_GET, 'export') === 'csv' && !$databaseFout && !$scoreFout) {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="gamespark.csv"');
+    $uitvoer = fopen('php://output', 'w');
+    fwrite($uitvoer, "\xEF\xBB\xBF");
+    fputcsv($uitvoer, ['Naam', 'Platformen', 'Releasejaar', 'Status', 'Beoordeling'], ';', '"', '');
+    foreach ($games as $game) {
+        $naam = $game['title'];
+        if (preg_match('/^[\s\x00-\x1f]*[=+@-]|^[\t\r\n]/', $naam)) {
+            $naam = "'" . $naam;
+        }
+        fputcsv($uitvoer, [$naam, str_replace('|', ', ', $game['platformen'] ?? ''), $game['release_year'],
+            $game['status'], $game['rating']], ';', '"', '');
+    }
+    fclose($uitvoer);
+    exit;
+}
 $gefilterd = (bool) array_filter(array_diff_key($filters, ['sortering' => true]));
 $pagina = 'Gameoverzicht';
 require __DIR__ . '/../app/header.php';
@@ -38,7 +55,10 @@ require __DIR__ . '/../app/header.php';
 <main class="container">
     <div class="pagina-kop">
         <h1>Gameoverzicht</h1>
-        <a href="toevoegen.php" class="knop knop-primair">+ Nieuwe game</a>
+        <div class="filter-acties">
+            <a href="toevoegen.php?snel=1" class="knop">+ Wishlist</a>
+            <a href="toevoegen.php" class="knop knop-primair">+ Nieuwe game</a>
+        </div>
     </div>
     <form class="filter-paneel" method="get" action="overzicht.php">
         <div class="zoekbalk">
@@ -77,6 +97,7 @@ require __DIR__ . '/../app/header.php';
         <div class="filter-acties">
             <button class="knop knop-primair">Toepassen</button>
             <a class="knop" href="overzicht.php">Wissen</a>
+            <button class="knop" name="export" value="csv">CSV downloaden</button>
         </div>
     </form>
     <?php if ($databaseFout): ?>
