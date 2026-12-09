@@ -117,6 +117,19 @@ if ($ingediend) {
                 $velden['aangeraden_door'],
                 $game['id'],
             ]);
+            $db->prepare('DELETE FROM game_platforms WHERE game_id = ?')->execute([$game['id']]);
+            $koppel = $db->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)');
+            foreach ($platformen as $platform) {
+                $koppel->execute([$game['id'], $platform]);
+            }
+            $wikipediaId = filter_var($velden['wikipedia_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($velden['intro'] !== '') {
+                $db->prepare('INSERT INTO game_intros (game_id, intro, wikipedia_id) VALUES (?, ?, ?)
+                              ON CONFLICT (game_id) DO UPDATE SET intro = excluded.intro, wikipedia_id = excluded.wikipedia_id')
+                    ->execute([$game['id'], $velden['intro'], $wikipediaId ?: null]);
+            } else {
+                $db->prepare('DELETE FROM game_intros WHERE game_id = ?')->execute([$game['id']]);
+            }
             $db->commit();
             header('Location: game.php?id=' . (int) $game['id'], true, 303);
             exit;
